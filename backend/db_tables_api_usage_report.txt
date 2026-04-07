@@ -1,0 +1,410 @@
+STICKERTUBE BACKEND DB REPORT (FROM BACKEND API CODE ONLY)
+Date: 2026-04-05
+Scope: Derived from backend SQL usage in controllers/routes.
+Important: schema.sql was NOT used.
+
+==================================================
+1) TOTAL TABLES REFERENCED BY BACKEND API
+==================================================
+Total tables in active backend SQL usage: 21
+
+Tables found:
+1. Users
+2. Channels
+3. Assets
+4. Channel_Categories
+5. Channel_Follows
+6. Notifications
+7. Likes
+8. Saves
+9. Views
+10. Downloads
+11. Shares
+12. Wallets
+13. Transactions
+14. Monetisation_Applications
+15. Tags
+16. Asset_Tags
+17. Packs
+18. Pack_Assets
+19. Creator_Analytics
+20. Purchases
+21. Payouts
+
+Legend for attribute usage:
+- R = read (SELECT)
+- W = write (INSERT/UPDATE)
+- F = used in filters (WHERE/HAVING/ORDER)
+- J = used in joins/subqueries with other tables
+
+==================================================
+2) TABLES + ATTRIBUTES IN USE (FROM API QUERIES)
+==================================================
+
+[1] Users  | In Use: YES (high)
+Attributes in use:
+- user_id [R,W,F,J]
+- email [R,W,F,J]
+- password_hash [R,W]
+- display_name [R,W]
+- country [R,W]
+- phone_number [R,W]
+- account_status [R]
+- created_at [R]
+- updated_at [W]
+Used by API areas:
+- auth, user profile, admin monetisation join
+
+[2] Channels | In Use: YES (very high)
+Attributes in use:
+- channel_id [R,W,F,J]
+- user_id [R,W,F,J]
+- handle [R,W,F]
+- channel_name [R,W,F]
+- bio [R,W]
+- avatar_url [R,W]
+- banner_url [R,W]
+- subscribers_count [R,W]
+- total_views [R]
+- total_downloads [R]
+- total_shares [R,W]
+- is_monetized [R,W,F]
+- channel_status [W]
+- deleted_at [R,W,F]
+- created_at [R]
+- updated_at [W]
+Used by API areas:
+- channel CRUD, follows, feed/search, packs, monetisation, analytics, share/download/view monetisation checks
+
+[3] Assets | In Use: YES (very high)
+Attributes in use:
+- asset_id [R,W,F,J]
+- channel_id [R,W,F,J]
+- category_id [R,W,F,J]
+- title [R,W,F]
+- file_url [R,W]
+- thumbnail_url [R,W]
+- format [R,W,F]
+- status [R,W,F]
+- processing_error [W]
+- width_px [R,W]
+- height_px [R,W]
+- duration_ms [W]
+- file_size_bytes [R,W]
+- views_count [R,W]
+- likes_count [R,W]
+- downloads_count [R,W]
+- saves_count [R]
+- shares_count [R,W]
+- trending_score [R,W,F]
+- published_at [R,W,F]
+- created_at [R,F]
+- deleted_at [R,F]
+Used by API areas:
+- upload/create/update/delete, feed, trending, search, channel pages, engagement & monetisation pipelines
+
+[4] Channel_Categories | In Use: YES
+Attributes in use:
+- category_id [R,F,J]
+- name [R,F]
+- slug [R]
+- sort_order [R,F]
+Used by API areas:
+- categories endpoint, feed, packs, asset create validation
+
+[5] Channel_Follows | In Use: YES
+Attributes in use:
+- follow_id [W]
+- follower_user_id [R,W,F,J]
+- channel_id [R,W,F,J]
+- created_at [R,F]
+Used by API areas:
+- follow/unfollow/status, followers counts, analytics/monetisation eligibility
+
+[6] Notifications | In Use: YES
+Attributes in use:
+- notification_id [R,W,F]
+- recipient_user_id [R,W,F,J]
+- actor_user_id [R,W]
+- type [R,W]
+- entity_type [R,W]
+- entity_id [R,W]
+- message [R]
+- is_read [R,W,F]
+- reference_id [R]
+- created_at [R,F]
+Used by API areas:
+- like/follow/earning events + notifications listing/read endpoints
+
+[7] Likes | In Use: YES
+Attributes in use:
+- user_id [W,F]
+- asset_id [R,W,F,J]
+Used by API areas:
+- like/unlike + asset delete cleanup
+
+[8] Saves | In Use: YES
+Attributes in use:
+- user_id [R,W,F]
+- asset_id [R,W,F,J]
+- created_at [R,F]
+Used by API areas:
+- save/list saved assets + asset delete cleanup
+
+[9] Views | In Use: YES
+Attributes in use:
+- view_id [R,W]
+- asset_id [R,W,F,J]
+- user_id [W]
+- ip_hash [W,F]
+- country [W]
+- created_at [R,F]
+Used by API areas:
+- view dedup + monetisation source tracking + asset delete cleanup
+
+[10] Downloads | In Use: YES
+Attributes in use:
+- download_id [R,W]
+- asset_id [R,W,F,J]
+- user_id [W,F]
+- country [W]
+Used by API areas:
+- download event + monetisation source tracking + asset delete cleanup
+
+[11] Shares | In Use: YES
+Attributes in use:
+- share_id [R,W]
+- asset_id [R,W,F,J]
+- user_id [W]
+- platform [W]
+- country [W]
+Used by API areas:
+- share event + monetisation source tracking + channel total_shares update + asset delete cleanup
+
+[12] Wallets | In Use: YES
+Attributes in use:
+- wallet_id [R]
+- user_id [R,W,F,J]
+- balance_paise [R,W]
+- updated_at [W]
+Used by API areas:
+- ensure wallet exists, credit earnings, debit withdrawal
+
+[13] Transactions | In Use: YES
+Attributes in use:
+- transaction_id [R,W]
+- user_id [R,W,F,J]
+- type [R,W,F]
+- amount_paise [R,W]
+- platform_fee_paise [R,W]
+- source_view_id [W]
+- source_download_id [W]
+- source_share_id [W]
+- status [R,W]
+- created_at [R,F]
+Used by API areas:
+- earning records, transaction listing, analytics sums, payout withdrawal record
+
+[14] Monetisation_Applications | In Use: YES
+Attributes in use:
+- application_id [R,W,F]
+- channel_id [R,W,F,J]
+- applied_by_user_id [R,W,F,J]
+- status [R,W,F]
+- shares_at_apply [W]
+- followers_at_apply [W]
+- applied_at [R,F]
+- approval_granted_at [R,W]
+- reviewed_at [R,W]
+- review_notes [R,W]
+- reviewed_by [W]
+Used by API areas:
+- creator apply/status + admin review/approval + monetisation eligibility checks
+
+[15] Tags | In Use: YES
+Attributes in use:
+- tag_id [R,W,F,J]
+- tag_name [R,W,F]
+- usage_count [R,W,F]
+Used by API areas:
+- create/list tags, attach tags to assets, tag-based search
+
+[16] Asset_Tags | In Use: YES
+Attributes in use:
+- asset_id [R,W,F,J]
+- tag_id [R,W,F,J]
+Used by API areas:
+- attach tags, search by tags, asset delete cleanup
+
+[17] Packs | In Use: YES
+Attributes in use:
+- pack_id [R,W,F,J]
+- channel_id [R,W,F,J]
+- category_id [R,W,F,J]
+- pack_type [R,W]
+- title [R,W,F]
+- description [R,W]
+- price_paise [R,W]
+- cover_url [R,W]
+- status [R,W,F]
+- created_at [R,W,F]
+- updated_at [W]
+Used by API areas:
+- public packs, my packs, pack detail, update, delete, channel/search integrations
+
+[18] Pack_Assets | In Use: YES
+Attributes in use:
+- pack_id [R,W,F,J]
+- asset_id [R,W,F,J]
+- sort_order [R,W,F]
+- created_at [W]
+Used by API areas:
+- add asset to pack, list pack assets, pack counts, cleanup on delete
+
+[19] Creator_Analytics | In Use: YES (conditional/fallback design)
+Attributes in use:
+- channel_id [R,F,J]
+- snapshot_date [R,F]
+- views [R]
+- downloads [R]
+- likes [R]
+- shares [R]
+- new_followers [R]
+- earnings_paise [R]
+Used by API areas:
+- analytics endpoint first tries this table, then falls back to live aggregation
+
+[20] Purchases | In Use: YES (delete path only)
+Attributes in use:
+- pack_id [W,F,J]
+Used by API areas:
+- pack hard-delete cleanup deletes purchase rows by pack_id
+
+[21] Payouts | In Use: YES
+Attributes in use:
+- user_id [W,F,J]
+- amount_paise [W]
+- method_type [W]
+- account_ref_encrypted [W]
+- status [W]
+Used by API areas:
+- monetisation payout request writes payout records
+
+==================================================
+3) RELATIONSHIPS BETWEEN TABLES (INFERRED FROM API SQL)
+==================================================
+
+High-confidence inferred relationships:
+1. Channels.user_id -> Users.user_id
+   Evidence: channel ownership checks and channel create/update flows.
+
+2. Assets.channel_id -> Channels.channel_id
+   Evidence: feed/search/channel pages/like/view/share/download joins.
+
+3. Assets.category_id -> Channel_Categories.category_id
+   Evidence: feed and pack/category joins.
+
+4. Channel_Follows.follower_user_id -> Users.user_id
+   Evidence: follow/unfollow/status/filter by follower user.
+
+5. Channel_Follows.channel_id -> Channels.channel_id
+   Evidence: follow/unfollow and follower counts by channel.
+
+6. Likes.user_id -> Users.user_id
+   Evidence: like insert by authenticated user.
+
+7. Likes.asset_id -> Assets.asset_id
+   Evidence: like insert + asset cleanup delete by asset_id.
+
+8. Saves.user_id -> Users.user_id
+   Evidence: save list filtered by current user.
+
+9. Saves.asset_id -> Assets.asset_id
+   Evidence: saves joined to assets, cleanup on asset delete.
+
+10. Views.asset_id -> Assets.asset_id
+    Evidence: view insert and counters by asset.
+
+11. Views.user_id -> Users.user_id (nullable/optional)
+    Evidence: optional auth user in view insert.
+
+12. Downloads.asset_id -> Assets.asset_id
+    Evidence: download insert + monetisation attribution by asset.
+
+13. Downloads.user_id -> Users.user_id
+    Evidence: download recorded for authenticated user.
+
+14. Shares.asset_id -> Assets.asset_id
+    Evidence: share insert + channel share increment via asset owner channel.
+
+15. Shares.user_id -> Users.user_id (nullable/optional)
+    Evidence: share supports anonymous/null actor.
+
+16. Wallets.user_id -> Users.user_id (practically one wallet per user)
+    Evidence: wallet read/create/update by user_id in monetisation/view/share/download flows.
+
+17. Transactions.user_id -> Users.user_id
+    Evidence: transaction list and analytics sums by user.
+
+18. Transactions.source_view_id -> Views.view_id (nullable)
+    Evidence: view earning inserts source_view_id.
+
+19. Transactions.source_download_id -> Downloads.download_id (nullable)
+    Evidence: download earning inserts source_download_id.
+
+20. Transactions.source_share_id -> Shares.share_id (nullable)
+    Evidence: share earning inserts source_share_id.
+
+21. Monetisation_Applications.channel_id -> Channels.channel_id
+    Evidence: apply/status/admin join/update checks.
+
+22. Monetisation_Applications.applied_by_user_id -> Users.user_id
+    Evidence: admin join with users for applicant info.
+
+23. Notifications.recipient_user_id -> Users.user_id
+    Evidence: notifications list/read filters by recipient.
+
+24. Notifications.actor_user_id -> Users.user_id (nullable)
+    Evidence: actor set in like/follow/earning notifications.
+
+25. Asset_Tags.asset_id -> Assets.asset_id
+    Evidence: tag attach/search joins + cleanup on asset delete.
+
+26. Asset_Tags.tag_id -> Tags.tag_id
+    Evidence: tag attach/search joins.
+
+27. Packs.channel_id -> Channels.channel_id
+    Evidence: packs listed with channel join; channel pack listing.
+
+28. Packs.category_id -> Channel_Categories.category_id (nullable)
+    Evidence: public packs left-join category.
+
+29. Pack_Assets.pack_id -> Packs.pack_id
+    Evidence: pack assets listing/count and delete cleanup.
+
+30. Pack_Assets.asset_id -> Assets.asset_id
+    Evidence: pack assets listing joins assets and asset delete cleanup.
+
+31. Creator_Analytics.channel_id -> Channels.channel_id
+    Evidence: analytics channel snapshot queries.
+
+32. Purchases.pack_id -> Packs.pack_id
+    Evidence: pack delete flow clears purchases by pack_id first.
+
+33. Payouts.user_id -> Users.user_id
+    Evidence: payout insert uses authenticated user_id.
+
+==================================================
+4) TABLE/ATTRIBUTE USAGE STATUS REQUEST (AS ASKED)
+==================================================
+- Every table listed above is in active backend usage by API SQL.
+- Some are heavy-use core tables: Users, Channels, Assets.
+- Some are event/ledger tables: Views, Downloads, Shares, Transactions, Notifications.
+- Some are feature-specific but clearly used: Creator_Analytics, Purchases, Payouts.
+- Attributes listed in section 2 are confirmed as used by backend queries (read and/or write).
+
+==================================================
+5) NOTES / LIMITATION
+==================================================
+- This report is code-driven (API SQL usage analysis), not schema-driven.
+- If a DB table/column exists physically but is never referenced in backend API code, it will not appear here.

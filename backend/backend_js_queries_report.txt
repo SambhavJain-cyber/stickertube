@@ -1,0 +1,205 @@
+Backend JS SQL Query Report
+Generated: 2026-04-06
+
+Format: file:line | query snippet | meaning
+
+backend/controllers/adminController.js:15 | SELECT ma.*, c.channel_name, c.handle, u.email, u.display_name | Reads/fetches data using a SELECT query.
+backend/controllers/adminController.js:45 | const updateRes = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/adminController.js:46 | UPDATE Monetisation_Applications | Updates existing row(s) in the target table.
+backend/controllers/adminController.js:65 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/adminController.js:66 | UPDATE Channels | Updates existing row(s) in the target table.
+backend/controllers/analyticsController.js:11 | SELECT channel_id FROM Channels WHERE user_id = ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/controllers/analyticsController.js:20 | SELECT | Reads/fetches data using a SELECT query.
+backend/controllers/analyticsController.js:45 | SELECT | Reads/fetches data using a SELECT query.
+backend/controllers/analyticsController.js:61 | SELECT COUNT(*) AS cnt FROM Channel_Follows WHERE channel_id = ${channel_id} | Reads/fetches data using a SELECT query.
+backend/controllers/analyticsController.js:69 | SELECT ISNULL(SUM(amount_paise), 0) AS total | Reads/fetches data using a SELECT query.
+backend/controllers/analyticsController.js:106 | SELECT COUNT(*) AS cnt FROM Assets WHERE channel_id = ${channel_id} AND status = 'published' | Reads/fetches data using a SELECT query.
+backend/controllers/assetController.js:31 | const catDb = await sql.query`SELECT TOP 1 category_id FROM Channel_Categories`; | Reads/fetches data using a SELECT query.
+backend/controllers/assetController.js:75 | SELECT channel_id FROM Channels | Reads/fetches data using a SELECT query.
+backend/controllers/assetController.js:85 | INSERT INTO Assets ( | Inserts new row(s) into the target table.
+backend/controllers/assetController.js:115 | SELECT | Reads/fetches data using a SELECT query.
+backend/controllers/authController.js:16 | INSERT INTO Users (email, password_hash, display_name, country) | Inserts new row(s) into the target table.
+backend/controllers/authController.js:22 | SELECT user_id FROM Users WHERE email = ${email} | Reads/fetches data using a SELECT query.
+backend/controllers/authController.js:49 | SELECT * FROM Users WHERE email = ${email} | Reads/fetches data using a SELECT query.
+backend/controllers/authController.js:81 | SELECT user_id, email, display_name, country, account_status, created_at | Reads/fetches data using a SELECT query.
+backend/controllers/categoryController.js:7 | const result = await pool.request().query(` | Runs a SQL statement via the database driver.
+backend/controllers/categoryController.js:8 | SELECT category_id, name, slug | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:21 | SELECT channel_id | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:32 | INSERT INTO Channels (user_id, handle, channel_name, bio, banner_url) | Inserts new row(s) into the target table.
+backend/controllers/channelController.js:60 | SELECT channel_id, handle, channel_name, bio, avatar_url, banner_url, created_at | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:90 | SELECT channel_id, handle, channel_name, bio, avatar_url, banner_url, created_at | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:117 | SELECT 1 FROM Channels WHERE handle = ${handle} AND user_id != ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:129 | UPDATE Channels | Updates existing row(s) in the target table.
+backend/controllers/channelController.js:144 | SELECT channel_id, handle, channel_name, bio, banner_url, avatar_url | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:178 | SELECT user_id FROM Channels | Reads/fetches data using a SELECT query.
+backend/controllers/channelController.js:205 | UPDATE Channels | Updates existing row(s) in the target table.
+backend/controllers/channelPageController.js:14 | SELECT a.asset_id, a.title, a.thumbnail_url, a.format, a.views_count, a.likes_count, a.published_at | Reads/fetches data using a SELECT query.
+backend/controllers/channelPageController.js:36 | SELECT | Reads/fetches data using a SELECT query.
+backend/controllers/channelPageController.js:37 | (SELECT COUNT(*) FROM Channel_Follows f WHERE f.channel_id = ${id}) AS followers_count, | Reads/fetches data using a SELECT query.
+backend/controllers/channelPageController.js:38 | (SELECT ISNULL(SUM(a.views_count),0) FROM Assets a WHERE a.channel_id = ${id} AND a.deleted_at IS NULL) AS total_views | Reads/fetches data using a SELECT query.
+backend/controllers/downloadController.js:10 | SELECT asset_id FROM Assets WHERE asset_id = ${asset_id} | Reads/fetches data using a SELECT query.
+backend/controllers/downloadController.js:30 | const insRes = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/downloadController.js:31 | INSERT INTO Downloads (asset_id, user_id, country) | Inserts new row(s) into the target table.
+backend/controllers/downloadController.js:38 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/downloadController.js:39 | UPDATE Assets | Updates existing row(s) in the target table.
+backend/controllers/downloadController.js:45 | const earningCheck = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/downloadController.js:46 | SELECT c.user_id, c.is_monetized, ma.status AS app_status | Reads/fetches data using a SELECT query.
+backend/controllers/downloadController.js:65 | const walletCheck = await earnReq.query(`SELECT 1 FROM Wallets WHERE user_id = @owner_id`); | Reads/fetches data using a SELECT query.
+backend/controllers/downloadController.js:67 | await earnReq.query(`INSERT INTO Wallets (user_id, balance_paise) VALUES (@owner_id, 0)`); | Inserts new row(s) into the target table.
+backend/controllers/downloadController.js:71 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/downloadController.js:72 | UPDATE Wallets | Updates existing row(s) in the target table.
+backend/controllers/downloadController.js:79 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/downloadController.js:80 | INSERT INTO Transactions (user_id, type, amount_paise, source_download_id, status) | Inserts new row(s) into the target table.
+backend/controllers/downloadController.js:85 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/downloadController.js:86 | INSERT INTO Notifications (recipient_user_id, actor_user_id, type, entity_type, entity_id) | Inserts new row(s) into the target table.
+backend/controllers/feedController.js:22 | SELECT | Reads/fetches data using a SELECT query.
+backend/controllers/feedController.js:40 | const result = await request.query(query); | Runs a SQL statement via the database driver.
+backend/controllers/followController.js:10 | SELECT channel_id FROM Channels WHERE channel_id = ${channel_id} | Reads/fetches data using a SELECT query.
+backend/controllers/followController.js:18 | INSERT INTO Channel_Follows (follower_user_id, channel_id) | Inserts new row(s) into the target table.
+backend/controllers/followController.js:25 | SELECT user_id FROM Channels WHERE channel_id = ${channel_id} | Reads/fetches data using a SELECT query.
+backend/controllers/followController.js:31 | INSERT INTO Notifications (recipient_user_id, actor_user_id, type, entity_type, entity_id) | Inserts new row(s) into the target table.
+backend/controllers/followController.js:59 | DELETE FROM Channel_Follows | Deletes row(s) from the target table.
+backend/controllers/followController.js:77 | SELECT COUNT(*) AS followers_count | Reads/fetches data using a SELECT query.
+backend/controllers/likeController.js:10 | const assetCheck = await sql.query`SELECT asset_id FROM Assets WHERE asset_id = ${asset_id}`; | Reads/fetches data using a SELECT query.
+backend/controllers/likeController.js:14 | INSERT INTO Likes (user_id, asset_id) | Inserts new row(s) into the target table.
+backend/controllers/likeController.js:20 | UPDATE Assets SET likes_count = ISNULL(likes_count,0) + 1 WHERE asset_id = ${asset_id} | Updates existing row(s) in the target table.
+backend/controllers/likeController.js:26 | SELECT c.user_id FROM Assets a INNER JOIN Channels c ON a.channel_id = c.channel_id WHERE a.asset_id = ${asset_id} | Reads/fetches data using a SELECT query.
+backend/controllers/likeController.js:32 | INSERT INTO Notifications (recipient_user_id, actor_user_id, type, entity_type, entity_id) | Inserts new row(s) into the target table.
+backend/controllers/likeController.js:56 | DELETE FROM Likes WHERE user_id = ${user_id} AND asset_id = ${asset_id} | Deletes row(s) from the target table.
+backend/controllers/likeController.js:60 | UPDATE Assets SET likes_count = CASE WHEN likes_count > 0 THEN likes_count - 1 ELSE 0 END WHERE asset_id = ${asset_id} | Updates existing row(s) in the target table.
+backend/controllers/monetisationController.js:9 | .query('SELECT wallet_id, balance_paise FROM Wallets WHERE user_id = @user_id'); | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:14 | .query("INSERT INTO Wallets (user_id, balance_paise) OUTPUT INSERTED.wallet_id, INSERTED.balance_paise VALUES (@user_id, 0)"); | Inserts new row(s) into the target table.
+backend/controllers/monetisationController.js:28 | SELECT channel_id FROM Channels WHERE user_id = ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:35 | SELECT application_id, status FROM Monetisation_Applications WHERE channel_id = ${channel_id} | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:43 | SELECT COUNT(*) AS shares_count FROM Shares s WHERE s.asset_id IN (SELECT asset_id FROM Assets WHERE channel_id = ${channel_id}) | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:49 | SELECT COUNT(*) AS followers_count FROM Channel_Follows WHERE channel_id = ${channel_id} | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:54 | INSERT INTO Monetisation_Applications (channel_id, applied_by_user_id, shares_at_apply, followers_at_apply) | Inserts new row(s) into the target table.
+backend/controllers/monetisationController.js:71 | SELECT channel_id FROM Channels WHERE user_id = ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:77 | SELECT application_id, status, approval_granted_at, applied_at, reviewed_at, review_notes | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:109 | SELECT transaction_id, type, amount_paise, platform_fee_paise, status, created_at | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:153 | const w = await reqTx.query('SELECT wallet_id, balance_paise FROM Wallets WITH (UPDLOCK) WHERE user_id = @user_id'); | Reads/fetches data using a SELECT query.
+backend/controllers/monetisationController.js:157 | const ins = await reqTx.query('INSERT INTO Wallets (user_id, balance_paise) OUTPUT INSERTED.wallet_id, INSERTED.balance_paise VALUES (@user_id, 0)'); | Inserts new row(s) into the target table.
+backend/controllers/monetisationController.js:170 | await reqTx.query('UPDATE Wallets SET balance_paise = balance_paise - @amount, updated_at = GETUTCDATE() WHERE user_id = @user_id'); | Updates existing row(s) in the target table.
+backend/controllers/monetisationController.js:174 | const tr = await reqTx.query(` | Runs a SQL statement via the database driver.
+backend/controllers/monetisationController.js:175 | INSERT INTO Transactions (user_id, type, amount_paise, platform_fee_paise, status) | Inserts new row(s) into the target table.
+backend/controllers/monetisationController.js:184 | await reqTx.query(` | Runs a SQL statement via the database driver.
+backend/controllers/monetisationController.js:185 | INSERT INTO Payouts (user_id, amount_paise, method_type, account_ref_encrypted, status) | Inserts new row(s) into the target table.
+backend/controllers/notificationController.js:24 | const result = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/notificationController.js:25 | SELECT notification_id, type, entity_type, entity_id, actor_user_id, is_read, created_at | Reads/fetches data using a SELECT query.
+backend/controllers/notificationController.js:51 | UPDATE Notifications | Updates existing row(s) in the target table.
+backend/controllers/notificationController.js:75 | UPDATE Notifications | Updates existing row(s) in the target table.
+backend/controllers/notificationController.js:98 | SELECT COUNT(*) AS unread_count | Reads/fetches data using a SELECT query.
+backend/controllers/saveController.js:10 | INSERT INTO Saves (user_id, asset_id) | Inserts new row(s) into the target table.
+backend/controllers/saveController.js:29 | SELECT | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:15 | SELECT DISTINCT | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:28 | SELECT DISTINCT | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:54 | SELECT TOP 12 | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:58 | (SELECT COUNT(*) FROM Pack_Assets pa WHERE pa.pack_id = p.pack_id) AS sticker_count | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:71 | SELECT TOP 30 | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:112 | SELECT a.asset_id, a.title, a.thumbnail_url, a.format, | Reads/fetches data using a SELECT query.
+backend/controllers/searchController.js:165 | const result = await request.query(query); | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:17 | const check = await sql.query`SELECT asset_id FROM Assets WHERE asset_id = ${asset_id}`; | Reads/fetches data using a SELECT query.
+backend/controllers/shareController.js:34 | const insRes = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:35 | INSERT INTO Shares (asset_id, user_id, platform, country) | Inserts new row(s) into the target table.
+backend/controllers/shareController.js:42 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:43 | UPDATE Assets | Updates existing row(s) in the target table.
+backend/controllers/shareController.js:48 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:49 | UPDATE Channels | Updates existing row(s) in the target table.
+backend/controllers/shareController.js:51 | WHERE channel_id = (SELECT channel_id FROM Assets WHERE asset_id = @asset_id) | Reads/fetches data using a SELECT query.
+backend/controllers/shareController.js:55 | const earningCheck = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:56 | SELECT c.user_id, c.is_monetized, ma.status AS app_status | Reads/fetches data using a SELECT query.
+backend/controllers/shareController.js:75 | const walletCheck = await earnReq.query(`SELECT 1 FROM Wallets WHERE user_id = @owner_id`); | Reads/fetches data using a SELECT query.
+backend/controllers/shareController.js:77 | await earnReq.query(`INSERT INTO Wallets (user_id, balance_paise) VALUES (@owner_id, 0)`); | Inserts new row(s) into the target table.
+backend/controllers/shareController.js:81 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:82 | UPDATE Wallets | Updates existing row(s) in the target table.
+backend/controllers/shareController.js:89 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:90 | INSERT INTO Transactions (user_id, type, amount_paise, source_share_id, status) | Inserts new row(s) into the target table.
+backend/controllers/shareController.js:95 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/shareController.js:96 | INSERT INTO Notifications (recipient_user_id, actor_user_id, type, entity_type, entity_id) | Inserts new row(s) into the target table.
+backend/controllers/tagController.js:15 | SELECT tag_id FROM Tags WHERE tag_name = ${normalized} | Reads/fetches data using a SELECT query.
+backend/controllers/tagController.js:23 | INSERT INTO Tags (tag_name, usage_count) | Inserts new row(s) into the target table.
+backend/controllers/tagController.js:39 | SELECT tag_id, tag_name, usage_count | Reads/fetches data using a SELECT query.
+backend/controllers/tagController.js:62 | const assetCheck = await sql.query`SELECT asset_id FROM Assets WHERE asset_id = ${id}`; | Reads/fetches data using a SELECT query.
+backend/controllers/tagController.js:75 | const tagRes = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/tagController.js:76 | SELECT tag_id FROM Tags WHERE tag_name = '${normalized.replace(/'/g, "''")}' | Reads/fetches data using a SELECT query.
+backend/controllers/tagController.js:80 | const insRes = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/tagController.js:81 | INSERT INTO Tags (tag_name, usage_count) | Inserts new row(s) into the target table.
+backend/controllers/tagController.js:91 | const linkCheck = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/tagController.js:92 | SELECT 1 FROM Asset_Tags WHERE asset_id = '${id}' AND tag_id = '${tagId}' | Reads/fetches data using a SELECT query.
+backend/controllers/tagController.js:96 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/tagController.js:97 | INSERT INTO Asset_Tags (asset_id, tag_id) | Inserts new row(s) into the target table.
+backend/controllers/tagController.js:102 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/tagController.js:103 | UPDATE Tags SET usage_count = usage_count + 1 WHERE tag_id = '${tagId}' | Updates existing row(s) in the target table.
+backend/controllers/tagController.js:125 | SELECT a.asset_id, a.title, a.thumbnail_url, a.format, a.views_count, a.likes_count | Reads/fetches data using a SELECT query.
+backend/controllers/trendingController.js:9 | SELECT asset_id, ISNULL(views_count,0) AS views_count, ISNULL(likes_count,0) AS likes_count, | Reads/fetches data using a SELECT query.
+backend/controllers/trendingController.js:30 | await ps.prepare(`UPDATE Assets SET trending_score = @score WHERE asset_id = @asset_id`); | Updates existing row(s) in the target table.
+backend/controllers/userController.js:5 | const result = await sql.query(` | Runs a SQL statement via the database driver.
+backend/controllers/userController.js:6 | SELECT TOP 10 user_id, email, display_name, country | Reads/fetches data using a SELECT query.
+backend/controllers/userController.js:20 | SELECT user_id, email, display_name, country, phone_number | Reads/fetches data using a SELECT query.
+backend/controllers/userController.js:48 | UPDATE Users | Updates existing row(s) in the target table.
+backend/controllers/userController.js:57 | SELECT user_id, display_name, phone_number FROM Users WHERE user_id = ${user_id} | Reads/fetches data using a SELECT query.
+backend/controllers/viewController.js:43 | SELECT asset_id FROM Assets WHERE asset_id = ${asset_id} | Reads/fetches data using a SELECT query.
+backend/controllers/viewController.js:63 | const duplicate = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:64 | SELECT 1 FROM Views | Reads/fetches data using a SELECT query.
+backend/controllers/viewController.js:76 | const viewResult = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:77 | INSERT INTO Views (asset_id, user_id, ip_hash, country) | Inserts new row(s) into the target table.
+backend/controllers/viewController.js:84 | const earningCheck = await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:85 | SELECT c.user_id, c.is_monetized, ma.status AS app_status | Reads/fetches data using a SELECT query.
+backend/controllers/viewController.js:105 | const walletResult = await earnReq.query(`SELECT balance_paise FROM Wallets WHERE user_id = @owner_id`); | Reads/fetches data using a SELECT query.
+backend/controllers/viewController.js:107 | await earnReq.query(`INSERT INTO Wallets (user_id, balance_paise) VALUES (@owner_id, 0)`); | Inserts new row(s) into the target table.
+backend/controllers/viewController.js:111 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:112 | UPDATE Wallets | Updates existing row(s) in the target table.
+backend/controllers/viewController.js:119 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:120 | INSERT INTO Transactions (user_id, type, amount_paise, source_view_id, status) | Inserts new row(s) into the target table.
+backend/controllers/viewController.js:125 | await earnReq.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:126 | INSERT INTO Notifications (recipient_user_id, actor_user_id, type, entity_type, entity_id) | Inserts new row(s) into the target table.
+backend/controllers/viewController.js:133 | await request.query(` | Runs a SQL statement via the database driver.
+backend/controllers/viewController.js:134 | UPDATE Assets | Updates existing row(s) in the target table.
+backend/routes/assetRoutes.js:22 | SELECT a.asset_id FROM Assets a | Reads/fetches data using a SELECT query.
+backend/routes/assetRoutes.js:49 | await request.query(`UPDATE Assets SET ${updates.join(', ')} WHERE asset_id = @id`); | Updates existing row(s) in the target table.
+backend/routes/assetRoutes.js:65 | SELECT a.asset_id FROM Assets a | Reads/fetches data using a SELECT query.
+backend/routes/assetRoutes.js:74 | await sql.query`DELETE FROM Likes WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:75 | await sql.query`DELETE FROM Saves WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:76 | await sql.query`DELETE FROM Views WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:77 | await sql.query`DELETE FROM Downloads WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:78 | await sql.query`DELETE FROM Shares WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:79 | await sql.query`DELETE FROM Pack_Assets WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:80 | await sql.query`DELETE FROM Asset_Tags WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/assetRoutes.js:83 | await sql.query`DELETE FROM Assets WHERE asset_id = ${id}`; | Deletes row(s) from the target table.
+backend/routes/channelRoutes.js:30 | SELECT c.channel_id, c.channel_name, c.handle, c.bio, c.banner_url, c.subscribers_count, c.created_at | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:49 | SELECT * FROM Channels | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:73 | SELECT 1 FROM Channel_Follows WHERE follower_user_id = ${user_id} AND channel_id = ${channel_id} | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:80 | INSERT INTO Channel_Follows (follow_id, follower_user_id, channel_id, created_at) | Inserts new row(s) into the target table.
+backend/routes/channelRoutes.js:86 | UPDATE Channels SET subscribers_count = ISNULL(subscribers_count, 0) + 1 | Updates existing row(s) in the target table.
+backend/routes/channelRoutes.js:103 | DELETE FROM Channel_Follows | Deletes row(s) from the target table.
+backend/routes/channelRoutes.js:108 | UPDATE Channels | Updates existing row(s) in the target table.
+backend/routes/channelRoutes.js:126 | SELECT 1 FROM Channel_Follows | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:152 | const f = await sql.query`SELECT COUNT(*) AS cnt FROM Channel_Follows WHERE channel_id = ${id}`; | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:157 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:193 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:221 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:225 | (SELECT COUNT(*) FROM Pack_Assets pa WHERE pa.pack_id = p.pack_id) AS sticker_count | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:249 | SELECT 1 FROM Channels WHERE channel_id = ${channel_id} AND user_id = ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:258 | SELECT 1 FROM Channels WHERE handle = ${handle} AND channel_id != ${channel_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:266 | UPDATE Channels | Updates existing row(s) in the target table.
+backend/routes/channelRoutes.js:278 | SELECT channel_id, handle, channel_name, bio, avatar_url, banner_url, created_at | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:300 | SELECT 1 FROM Channels WHERE channel_id = ${channel_id} AND user_id = ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/routes/channelRoutes.js:307 | UPDATE Channels SET deleted_at = GETDATE() WHERE channel_id = ${channel_id} | Updates existing row(s) in the target table.
+backend/routes/feedRoutes.js:9 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/notificationRoutes.js:12 | SELECT TOP 30 | Reads/fetches data using a SELECT query.
+backend/routes/notificationRoutes.js:34 | UPDATE Notifications | Updates existing row(s) in the target table.
+backend/routes/packRoutes.js:10 | SELECT channel_id FROM Channels WHERE user_id = ${user_id} AND deleted_at IS NULL | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:20 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:25 | (SELECT COUNT(*) FROM Pack_Assets pa WHERE pa.pack_id = p.pack_id) AS sticker_count | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:43 | const result = await request.query(query); | Runs a SQL statement via the database driver.
+backend/routes/packRoutes.js:57 | INSERT INTO Packs (pack_id, channel_id, pack_type, title, description, price_paise, cover_url, category_id, status, created_at, updated_at) | Inserts new row(s) into the target table.
+backend/routes/packRoutes.js:73 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:76 | (SELECT COUNT(*) FROM Pack_Assets pa WHERE pa.pack_id = p.pack_id) AS sticker_count | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:93 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:97 | (SELECT COUNT(*) FROM Pack_Assets pa WHERE pa.pack_id = p.pack_id) AS sticker_count | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:115 | SELECT | Reads/fetches data using a SELECT query.
+backend/routes/packRoutes.js:143 | UPDATE Packs | Updates existing row(s) in the target table.
+backend/routes/packRoutes.js:166 | await sql.query`DELETE FROM Pack_Assets WHERE pack_id = ${pack_id}`; | Deletes row(s) from the target table.
+backend/routes/packRoutes.js:169 | await sql.query`DELETE FROM Purchases WHERE pack_id = ${pack_id}`; | Deletes row(s) from the target table.
+backend/routes/packRoutes.js:172 | await sql.query`DELETE FROM Packs WHERE pack_id = ${pack_id}`; | Deletes row(s) from the target table.
+backend/routes/packRoutes.js:187 | INSERT INTO Pack_Assets (pack_id, asset_id, sort_order, created_at) | Inserts new row(s) into the target table.
