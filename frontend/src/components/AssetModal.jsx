@@ -36,7 +36,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
             setViewCount(prev => Number(prev) + 1);
           }
         })
-        .catch(() => {});
+        .catch(() => { });
 
       // Fetch more from this creator
       if (asset.channel_id) {
@@ -98,24 +98,24 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
       if (isDownloading) return;
       setIsDownloading(true);
       try {
-        await api.post(`/downloads/${asset.id}`).catch(() => {});
-        
+        await api.post(`/downloads/${asset.id}`).catch(() => { });
+
         const response = await fetch(imageUrl);
         if (!response.ok) throw new Error('Network response was not ok');
         const blob = await response.blob();
-        
+
         const blobUrl = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = blobUrl;
-        
+
         let ext = asset.type?.toLowerCase() || 'png';
         if (asset.image?.toLowerCase().endsWith('.gif')) ext = 'gif';
         if (asset.image?.toLowerCase().endsWith('.mp4')) ext = 'mp4';
         if (asset.image?.toLowerCase().endsWith('.webp')) ext = 'webp';
-        
+
         const safeTitle = (asset.title || 'sticker').replace(/[^a-z0-9]/gi, '_').toLowerCase();
         link.download = `${safeTitle}.${ext}`;
-        
+
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -142,7 +142,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
       let shareData = {
         title: 'StickerTube',
-        text: `${title}\n\n${shareUrl}`,
+        text: `${title}`,
         url: shareUrl,
       };
 
@@ -150,12 +150,12 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
         try {
           const response = await fetch(imageUrl);
           const blob = await response.blob();
-          
+
           let ext = asset.type?.toLowerCase() || 'png';
           if (asset.image?.toLowerCase().endsWith('.gif')) ext = 'gif';
           if (asset.image?.toLowerCase().endsWith('.mp4')) ext = 'mp4';
           if (asset.image?.toLowerCase().endsWith('.webp')) ext = 'webp';
-          
+
           const file = new File([blob], `sticker.${ext}`, { type: blob.type });
 
           const dataWithFile = { ...shareData, files: [file] };
@@ -170,7 +170,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
       if (navigator.share) {
         await navigator.share(shareData);
-        await api.post(`/shares/${asset.id}`, { platform: 'other' }).catch(() => {});
+        await api.post(`/shares/${asset.id}`, { platform: 'other' }).catch(() => { });
       } else {
         await navigator.clipboard.writeText(shareUrl);
         alert('Link copied to clipboard!');
@@ -249,11 +249,10 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
               <div className="grid grid-cols-2 gap-2 mb-4">
                 <button
                   onClick={handleLike}
-                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
-                    liked
+                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${liked
                       ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                       : 'bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08]'
-                  }`}
+                    }`}
                 >
                   <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
                   {liked ? 'Liked' : 'Like'}
@@ -261,11 +260,10 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
                 <button
                   onClick={handleSave}
-                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
-                    saved
+                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${saved
                       ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
                       : 'bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08]'
-                  }`}
+                    }`}
                 >
                   <Bookmark className={`w-4 h-4 ${saved ? 'fill-current' : ''}`} />
                   {saved ? 'Saved' : 'Save'}
