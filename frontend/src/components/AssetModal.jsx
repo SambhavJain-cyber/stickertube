@@ -142,7 +142,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
       let shareData = {
         title: 'StickerTube',
-        text: title,
+        text: `${title}\n\n${shareUrl}`,
         url: shareUrl,
       };
 
@@ -316,7 +316,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
           {/* More from this creator */}
           {moreAssets.length > 0 && (
-            <div className="border-t border-white/[0.06] p-6">
+            <div className="hidden md:block border-t border-white/[0.06] p-6">
               <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">More from this creator</h3>
               <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
                 {moreAssets.map((item) => {
