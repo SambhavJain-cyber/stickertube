@@ -31,29 +31,29 @@ const ChannelResultCard = ({ channel, navigate }) => {
 
   return (
     <div
-      className="flex flex-col sm:flex-row items-center sm:items-start gap-5 p-5 sm:p-7 bg-white/[0.03] border border-white/[0.07] rounded-2xl hover:bg-white/[0.055] transition-all duration-300 cursor-pointer group"
+      className="flex flex-row items-center sm:items-start gap-4 sm:gap-5 p-4 sm:p-7 bg-white/[0.03] border border-white/[0.07] rounded-2xl hover:bg-white/[0.055] transition-all duration-300 cursor-pointer group"
       onClick={() => navigate(`/channel/${channel.channel_id}`)}
       id={`channel-card-${channel.channel_id}`}
     >
       {/* Avatar */}
-      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-white/10 flex-shrink-0 bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center shadow-xl">
+      <div className="w-16 h-16 sm:w-28 sm:h-28 rounded-full overflow-hidden border-2 border-white/10 flex-shrink-0 bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center shadow-xl">
         {avatarSrc ? (
           <img src={avatarSrc} alt={channel.channel_name} className="w-full h-full object-cover" />
         ) : (
-          <span className="text-white text-3xl font-bold">{letters}</span>
+          <span className="text-white text-xl sm:text-3xl font-bold">{letters}</span>
         )}
       </div>
 
       {/* Info */}
-      <div className="flex-1 min-w-0 text-center sm:text-left">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">
-          <h2 className="text-white text-lg sm:text-xl font-bold group-hover:text-purple-300 transition-colors">
+      <div className="flex-1 min-w-0 text-left">
+        <div className="flex flex-row items-center gap-2 mb-1">
+          <h2 className="text-white text-base sm:text-xl font-bold group-hover:text-purple-300 transition-colors truncate">
             {channel.channel_name}
           </h2>
-          <CheckCircle className="w-4 h-4 text-purple-400 fill-purple-400/20 flex-shrink-0 hidden sm:block" />
+          <CheckCircle className="w-4 h-4 text-purple-400 fill-purple-400/20 flex-shrink-0" />
         </div>
-        <p className="text-gray-400 text-sm mb-2">@{channel.handle}</p>
-        <div className="flex items-center justify-center sm:justify-start gap-3 text-xs text-gray-500 mb-3">
+        <p className="text-gray-400 text-xs sm:text-sm mb-1.5 sm:mb-2 truncate">@{channel.handle}</p>
+        <div className="flex flex-wrap items-center justify-start gap-x-3 gap-y-1 text-[10px] sm:text-xs text-gray-500 mb-2 sm:mb-3">
           <span className="flex items-center gap-1">
             <Users className="w-3.5 h-3.5" />
             {fmtCount(channel.subscribers_count || 0)} subscribers
@@ -75,7 +75,7 @@ const ChannelResultCard = ({ channel, navigate }) => {
       </div>
 
       {/* Subscribe button */}
-      <div className="flex-shrink-0" onClick={e => { e.stopPropagation(); navigate(`/channel/${channel.channel_id}`); }}>
+      <div className="hidden sm:block flex-shrink-0" onClick={e => { e.stopPropagation(); navigate(`/channel/${channel.channel_id}`); }}>
         <button className="px-6 py-2.5 rounded-full bg-white text-black text-sm font-bold hover:bg-gray-100 transition-all duration-200 active:scale-95 whitespace-nowrap">
           View Channel
         </button>
@@ -307,30 +307,7 @@ const SearchResults = () => {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      {/* ── Search bar (mobile inline, desktop: reflected in Navbar) */}
-      <div className="sm:hidden px-4 py-3 border-b border-white/[0.06] bg-[#0a0a0a] sticky top-0 z-20">
-        <form onSubmit={handleSearch} className="flex items-center gap-2">
-          <div className="flex-1 relative">
-            <input
-              ref={inputRef}
-              id="search-results-input"
-              value={inputVal}
-              onChange={e => setInputVal(e.target.value)}
-              type="text"
-              placeholder="Search StickerTube…"
-              className="w-full h-10 pl-4 pr-10 bg-white/[0.06] border border-white/[0.09] rounded-full text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500/40 transition-all"
-            />
-            {inputVal && (
-              <button type="button" onClick={() => { setInputVal(''); inputRef.current?.focus(); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300">
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-          <button type="submit" className="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-500 flex items-center justify-center transition-colors flex-shrink-0">
-            <Search className="w-4 h-4 text-white" />
-          </button>
-        </form>
-      </div>
+
 
       {/* ── Page content ── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">

@@ -293,10 +293,11 @@ const Navbar = ({ setSidebarOpen, sidebarOpen, activeCategory, setActiveCategory
             /* Guest: Sign In button */
             <Link
               to="/login"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-purple-500/20 active:scale-95"
+              className="flex items-center justify-center px-4 py-2 sm:px-5 sm:py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-purple-500/20 active:scale-95 gap-2"
+              aria-label="Sign In"
             >
-              <LogIn className="w-4 h-4" />
-              Sign In
+              <LogIn className="hidden sm:block w-4 h-4" />
+              <span className="whitespace-nowrap">Sign In</span>
             </Link>
           )}
         </div>

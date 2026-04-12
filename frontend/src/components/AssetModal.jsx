@@ -12,6 +12,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
+  const [viewCount, setViewCount] = useState(0);
   const [showShare, setShowShare] = useState(false);
   const [showAuthPrompt, setShowAuthPrompt] = useState(false);
   const [authAction, setAuthAction] = useState('');
@@ -21,11 +22,22 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
   useEffect(() => {
     if (asset) {
-      setLikeCount(asset.likes || asset.likes_count || 0);
+      setLikeCount(Number(asset.likes || asset.likes_count || 0));
+      setViewCount(Number(asset.views || asset.views_count || 0));
       setLiked(false);
       setSaved(false);
       setShowShare(false);
       setCopied(false);
+
+      // Record the view on backend (Deduplicated by IP in backend)
+      api.post(`/views/${asset.id}`)
+        .then((res) => {
+          if (res.data && res.data.counted) {
+            setViewCount(prev => Number(prev) + 1);
+          }
+        })
+        .catch(() => {});
+
       // Fetch more from this creator
       if (asset.channel_id) {
         api.get(`/channels/${asset.channel_id}/assets`)
@@ -126,7 +138,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
   const handleShare = async () => {
     try {
       const shareUrl = `https://stickertube.com/sticker/${asset.id}`;
-      const title = asset.title ? `"${asset.title}" on StickerTube` : 'Awesome sticker on StickerTube';
+      const title = "Save the sticker image in Gallery → Open keyboard → Tap Sticker icon → Click ‘Create’ → Select the saved image → Save ✔️";
 
       let shareData = {
         title: 'StickerTube',
@@ -176,7 +188,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
 
         <div
-          className="relative bg-[#0a0a0a] border border-white/[0.08] rounded-3xl w-full max-w-3xl max-h-[80vh] overflow-y-auto shadow-2xl"
+          className="relative bg-[#0a0a0a] border border-white/[0.08] rounded-3xl w-full max-w-3xl max-h-[75vh] md:max-h-[85vh] overflow-y-auto shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close */}
@@ -189,23 +201,23 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
           <div className="md:flex">
             {/* Preview */}
-            <div className="md:w-1/2 bg-black/40 flex items-center justify-center p-4 md:p-8 min-h-[200px] md:min-h-[300px]">
+            <div className="md:w-1/2 bg-black/40 flex items-center justify-center p-4 md:p-8 min-h-[150px] md:min-h-[300px]">
               {isVideo ? (
-                <video src={imageUrl} className="max-w-full max-h-[200px] md:max-h-[400px] rounded-xl" autoPlay muted loop playsInline />
+                <video src={imageUrl} className="max-w-full max-h-[150px] md:max-h-[400px] rounded-xl" autoPlay muted loop playsInline />
               ) : (
-                <img src={imageUrl} alt={asset.title} className="max-w-full max-h-[200px] md:max-h-[400px] object-contain" />
+                <img src={imageUrl} alt={asset.title} className="max-w-full max-h-[150px] md:max-h-[400px] object-contain" />
               )}
             </div>
 
             {/* Details */}
-            <div className="md:w-1/2 p-5 md:p-6 flex flex-col">
+            <div className="md:w-1/2 p-4 md:p-6 flex flex-col">
               {/* Title */}
-              <h2 className="text-lg md:text-xl font-bold text-white mb-2">{asset.title || 'Untitled'}</h2>
+              <h2 className="text-lg md:text-xl font-bold text-white mb-1.5">{asset.title || 'Untitled'}</h2>
 
               {/* Creator chip */}
               <Link
                 to={asset.channel_id ? `/channel/${asset.channel_id}` : '#'}
-                className="inline-flex items-center gap-2 mb-4 group w-fit"
+                className="inline-flex items-center gap-2 mb-3 group w-fit"
                 onClick={onClose}
               >
                 <img
@@ -219,14 +231,14 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
               </Link>
 
               {/* Stats row */}
-              <div className="flex items-center gap-4 mb-6 text-sm text-gray-400">
+              <div className="flex items-center gap-4 mb-4 text-xs md:text-sm text-gray-400">
                 <span className="flex items-center gap-1.5">
                   <Heart className="w-4 h-4 text-red-400" />
                   {likeCount}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Eye className="w-4 h-4 text-blue-400" />
-                  {asset.views || asset.views_count || 0}
+                  {viewCount}
                 </span>
                 <span className="flex items-center gap-1.5">
                   <Download className="w-4 h-4 text-green-400" />
@@ -234,7 +246,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 mb-6">
+              <div className="grid grid-cols-2 gap-2 mb-4">
                 <button
                   onClick={handleLike}
                   className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
@@ -283,11 +295,11 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
               {/* Tags */}
               {asset.tags && asset.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-6">
+                <div className="flex flex-wrap gap-2 mb-4">
                   {(typeof asset.tags === 'string' ? asset.tags.split(',') : asset.tags).map((tag, i) => (
                     <span
                       key={i}
-                      className="px-3 py-1 bg-white/[0.05] border border-white/[0.08] rounded-full text-xs text-gray-400 font-medium"
+                      className="px-2.5 py-1 bg-white/[0.05] border border-white/[0.08] rounded-full text-[10px] sm:text-xs text-gray-400 font-medium"
                     >
                       #{typeof tag === 'string' ? tag.trim() : tag}
                     </span>
@@ -297,7 +309,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
               {/* Description */}
               {asset.description && (
-                <p className="text-sm text-gray-400 leading-relaxed mb-4">{asset.description}</p>
+                <p className="text-xs md:text-sm text-gray-400 leading-relaxed mb-2">{asset.description}</p>
               )}
             </div>
           </div>
