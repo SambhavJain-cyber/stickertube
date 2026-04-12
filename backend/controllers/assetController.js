@@ -1,4 +1,5 @@
 const { sql } = require("../config/db");
+const { convertGifToMp4 } = require("../utils/converter");
 
 // 🎯 CREATE ASSET
 const createAsset = async (req, res) => {
@@ -135,4 +136,43 @@ const getMyAssets = async (req, res) => {
   }
 };
 
-module.exports = { createAsset, getMyAssets };
+// 🎯 GET SHARE FILE (CONVERT GIF TO MP4)
+const getShareFile = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const result = await sql.query`
+      SELECT file_url, format, title FROM Assets WHERE asset_id = ${id}
+    `;
+
+    if (result.recordset.length === 0) {
+      return res.status(404).json({ error: "Asset not found" });
+    }
+
+    const { file_url, format, title } = result.recordset[0];
+
+    // If it's a GIF, convert it to MP4 for optimal WhatsApp sharing
+    if (format.toLowerCase() === 'gif') {
+      console.log(`🎬 Converting GIF to MP4 for asset ${id}...`);
+      
+      const response = await fetch(file_url);
+      if (!response.ok) throw new Error("Failed to fetch sticker from storage");
+      
+      const buffer = Buffer.from(await response.arrayBuffer());
+      const mp4Buffer = await convertGifToMp4(buffer, id.slice(0, 8));
+
+      res.setHeader('Content-Type', 'video/mp4');
+      res.setHeader('Content-Disposition', `attachment; filename="${title || 'sticker'}.mp4"`);
+      return res.send(mp4Buffer);
+    }
+
+    // Otherwise, redirect to original file or serve original
+    res.redirect(file_url);
+
+  } catch (err) {
+    console.error("❌ Share File Error:", err);
+    res.status(500).json({ error: "Failed to process file for sharing" });
+  }
+};
+
+module.exports = { createAsset, getMyAssets, getShareFile };

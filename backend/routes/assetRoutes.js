@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const verifyToken = require('../middleware/authMiddleware');
-const { createAsset, getMyAssets } = require('../controllers/assetController');
+const { createAsset, getMyAssets, getShareFile } = require('../controllers/assetController');
 const { sql } = require('../config/db');
 
 // POST /api/assets — create asset (authenticated)
@@ -9,6 +9,9 @@ router.post('/', verifyToken, createAsset);
 
 // GET /api/assets/my — get current user's assets (authenticated)
 router.get('/my', verifyToken, getMyAssets);
+
+// GET /api/assets/share-file/:id — Public route for sharing (with conversion)
+router.get('/share-file/:id', getShareFile);
 
 // PATCH /api/assets/:id — update asset status/metadata (authenticated)
 router.patch('/:id', verifyToken, async (req, res) => {

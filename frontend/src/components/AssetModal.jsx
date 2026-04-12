@@ -109,9 +109,9 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
         link.href = blobUrl;
 
         let ext = asset.type?.toLowerCase() || 'png';
-        if (asset.image?.toLowerCase().endsWith('.gif')) ext = 'gif';
-        if (asset.image?.toLowerCase().endsWith('.mp4')) ext = 'mp4';
-        if (asset.image?.toLowerCase().endsWith('.webp')) ext = 'webp';
+        if (asset.image?.toLowerCase().includes('.gif')) ext = 'gif';
+        if (asset.image?.toLowerCase().includes('.mp4')) ext = 'mp4';
+        if (asset.image?.toLowerCase().includes('.webp')) ext = 'webp';
 
         const safeTitle = (asset.title || 'sticker').replace(/[^a-z0-9]/gi, '_').toLowerCase();
         link.download = `${safeTitle}.${ext}`;
@@ -119,13 +119,14 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        window.URL.revokeObjectURL(blobUrl);
+        setTimeout(() => window.URL.revokeObjectURL(blobUrl), 100);
       } catch (err) {
         console.error('Download error:', err);
+        // Fallback for CORS: trigger direct link download with 'download' attribute
         const link = document.createElement('a');
         link.href = imageUrl;
         link.target = '_blank';
-        link.download = `${asset.title || 'sticker'}.${asset.type?.toLowerCase() || 'png'}`;
+        link.setAttribute('download', `${asset.title || 'sticker'}`);
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -138,6 +139,10 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
   const handleShare = async () => {
     try {
       const shareUrl = `https://stickertube.com/sticker/${asset.id}`;
+      // Use the conversion route for GIFs to share them as MP4 videos (best for WhatsApp)
+      const isGif = asset.format?.toLowerCase() === 'gif' || asset.image?.toLowerCase().includes('.gif');
+      const shareFileUrl = isGif ? `${backendUrl}/api/assets/share-file/${asset.id}` : imageUrl;
+
       const title = "Save the sticker image in Gallery → Open keyboard → Tap Sticker icon → Click ‘Create’ → Select the saved image → Save ✔️";
 
       let shareData = {
@@ -148,21 +153,15 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
       if (navigator.canShare) {
         try {
-          const response = await fetch(imageUrl);
+          const response = await fetch(shareFileUrl);
           const blob = await response.blob();
 
-          // Better extension detection (ignores query params)
+          let ext = isGif ? 'mp4' : (asset.type?.toLowerCase() || 'png');
           const urlPath = (asset.image || '').split('?')[0].toLowerCase();
-          let ext = 'png';
-          if (urlPath.endsWith('.gif')) ext = 'gif';
-          else if (urlPath.endsWith('.mp4')) ext = 'mp4';
+          if (urlPath.endsWith('.mp4')) ext = 'mp4';
           else if (urlPath.endsWith('.webp')) ext = 'webp';
-          else if (asset.type) ext = asset.type.toLowerCase();
           
-          const mimeType = ext === 'gif' ? 'image/gif' : 
-                           ext === 'mp4' ? 'video/mp4' : 
-                           ext === 'webp' ? 'image/webp' : 
-                           blob.type;
+          const mimeType = isGif ? 'video/mp4' : (ext === 'mp4' ? 'video/mp4' : (ext === 'webp' ? 'image/webp' : blob.type));
 
           const file = new File([blob], `sticker.${ext}`, { type: mimeType });
 
