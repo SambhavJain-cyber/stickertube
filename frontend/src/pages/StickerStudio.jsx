@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   UploadCloud, Image as ImageIcon, CheckCircle, Tag, X,
-  BarChart3, Settings, Trash2, Archive, Send, Loader2, Filter, Package, Eye, Users, DollarSign, ExternalLink
+  BarChart3, Settings, Trash2, Archive, Send, Loader2, Filter, Package, Eye, Users, DollarSign, ExternalLink, Sticker
 } from 'lucide-react';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
@@ -89,6 +89,10 @@ const StickerStudio = () => {
   const settingsBannerRef = useRef(null);
   const settingsAvatarRef = useRef(null);
 
+  // Mobile dropdown state
+  const [mobileDropdownOpen, setMobileDropdownOpen] = useState(false);
+  const mobileDropdownRef = useRef(null);
+
   // Analytics state
   const [analytics, setAnalytics] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
@@ -140,6 +144,17 @@ const StickerStudio = () => {
       fetchCategories();
     }
   }, [user, backendUrl]);
+
+  // Handle click outside for mobile dropdown
+  useEffect(() => {
+    const handleClick = (e) => {
+      if (mobileDropdownRef.current && !mobileDropdownRef.current.contains(e.target)) {
+        setMobileDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, []);
 
   useEffect(() => {
     if (hasChannel) {
@@ -519,7 +534,7 @@ const StickerStudio = () => {
       <aside className="hidden md:flex fixed left-0 top-0 bottom-0 w-60 bg-[#080808] border-r border-white/[0.06] flex-col z-50">
         <div className="p-6 border-b border-white/[0.05]">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="text-xl">🟣</span>
+            <Sticker className="w-5 h-5 text-purple-500" />
             <div className="flex items-baseline gap-1">
               <span className="text-sm text-gray-400 font-medium tracking-tight">Creator</span>
               <span className="text-sm font-black text-white tracking-tight">Studio</span>
@@ -548,7 +563,7 @@ const StickerStudio = () => {
             </Link>
           )}
           <Link to="/" className="flex items-center gap-2 text-xs text-gray-600 hover:text-gray-400 transition-colors px-4 py-2">
-            ← Back to StickerCircle
+            ← Back to StickerTube
           </Link>
         </div>
       </aside>
@@ -569,11 +584,42 @@ const StickerStudio = () => {
       <div className="md:ml-60 pb-20 md:pb-0">
         <div className="sticky top-0 z-40 h-14 bg-[#0a0a0a]/90 backdrop-blur-sm border-b border-white/[0.05] flex items-center justify-between px-4 md:px-8">
           <h1 className="text-sm font-semibold text-gray-400">{currentTabLabel}</h1>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 relative" ref={mobileDropdownRef}>
             <span className="text-xs text-gray-500 hidden sm:block whitespace-nowrap">{user?.display_name}</span>
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold shrink-0">
+            <button 
+              onClick={() => setMobileDropdownOpen(!mobileDropdownOpen)}
+              className="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xs font-bold shrink-0 focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+            >
               {user?.display_name?.charAt(0)?.toUpperCase()}
-            </div>
+            </button>
+            
+            {mobileDropdownOpen && (
+              <div className="absolute top-10 right-0 w-48 bg-[#121212] border border-white/10 rounded-xl shadow-2xl py-2 z-50 animate-in fade-in zoom-in duration-200">
+                {hasChannel && channelId && (
+                  <Link 
+                    to={`/channel/${channelId}`}
+                    onClick={() => setMobileDropdownOpen(false)}
+                    className="flex items-center gap-2 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/[0.06] transition-colors"
+                  >
+                    <ExternalLink className="w-4 h-4" /> View Channel
+                  </Link>
+                )}
+                <button 
+                  onClick={() => { setActiveTab('settings'); setMobileDropdownOpen(false); }}
+                  className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-gray-300 hover:text-white hover:bg-white/[0.06] transition-colors text-left"
+                >
+                  <Settings className="w-4 h-4" /> Channel Settings
+                </button>
+                <div className="h-px bg-white/10 my-1 font-bold"></div>
+                <Link 
+                  to="/" 
+                  onClick={() => setMobileDropdownOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2.5 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                >
+                  Go Back
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 

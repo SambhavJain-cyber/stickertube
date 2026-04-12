@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, ArrowRight, Sticker } from 'lucide-react';
 
 const Signup = () => {
   const [displayName, setDisplayName] = useState('');
@@ -58,9 +58,9 @@ const Signup = () => {
       <div className="hidden lg:flex flex-1 flex-col items-center justify-center relative p-12">
         <div className="relative z-10 text-center max-w-md">
           <div className="mb-8">
-            <span className="text-6xl mb-4 block">🟣</span>
+            <div className="mb-4 flex justify-center"><Sticker className="w-16 h-16 text-purple-500" /></div>
             <h1 className="text-4xl font-extrabold text-white tracking-tight mb-3">
-              Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Circle</span>
+              Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Tube</span>
             </h1>
             <p className="text-gray-400 text-lg leading-relaxed">
               The ultimate platform for stickers, GIFs, and digital expression. Create, share, and earn.
@@ -108,9 +108,9 @@ const Signup = () => {
         <div className="w-full max-w-md">
           {/* Mobile branding */}
           <div className="lg:hidden text-center mb-8">
-            <span className="text-4xl mb-2 block">🟣</span>
+            <div className="mb-2 flex justify-center"><Sticker className="w-10 h-10 text-purple-500" /></div>
             <h1 className="text-2xl font-extrabold text-white tracking-tight">
-              Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Circle</span>
+              Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Tube</span>
             </h1>
           </div>
 

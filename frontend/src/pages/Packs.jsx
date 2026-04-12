@@ -45,34 +45,6 @@ const Packs = ({ activeCategory }) => {
 
   return (
     <div className="space-y-8 pb-12 animate-in fade-in duration-500">
-      {/* Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight flex items-center gap-3">
-            <div className="p-2.5 bg-purple-500/10 rounded-2xl">
-              <Package className="w-8 h-8 text-purple-500" />
-            </div>
-            Explore Packs
-          </h1>
-          <p className="text-gray-400 mt-2 font-medium">
-            Discover premium and free sticker collections from top creators.
-            {activeCategory !== 'All' && (
-              <span className="text-purple-400 ml-1.5">Filtering by {activeCategory}</span>
-            )}
-          </p>
-        </div>
-
-        {/* Stats / Quick Info */}
-        <div className="flex items-center gap-4">
-           <div className="px-5 py-2.5 bg-white/[0.04] border border-white/[0.08] rounded-2xl">
-              <span className="text-xs text-gray-500 block font-bold uppercase tracking-wider mb-0.5">Total Packs</span>
-              <span className="text-xl font-black text-white">{packs.length}</span>
-           </div>
-        </div>
-      </div>
-
-      <div className="h-px bg-white/[0.06] w-full" />
-
       {/* Grid Section */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">

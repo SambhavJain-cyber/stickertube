@@ -12,8 +12,8 @@ const Trending = () => {
   useEffect(() => {
     const fetchTrending = async () => {
       try {
-        const { data } = await api.get('/feed?sort=trending&limit=50');
-        setAssets(data || []);
+        const { data } = await api.get('/feed', { params: { sort: 'likes', limit: 50 } });
+        setAssets((data || []).sort((a, b) => (b.likes_count || 0) - (a.likes_count || 0)));
       } catch (err) {
         console.error(err);
       } finally {
@@ -31,7 +31,7 @@ const Trending = () => {
       ? (asset.thumbnail_url || asset.file_url)
       : `${backendUrl}${asset.thumbnail_url || asset.file_url}`,
     creator: asset.channel_handle || asset.channel_name || 'Creator',
-    avatar: asset.channel_avatar_url 
+    avatar: asset.channel_avatar_url
       ? (asset.channel_avatar_url.startsWith('http') ? asset.channel_avatar_url : `${backendUrl}${asset.channel_avatar_url}`)
       : `https://avatar.iran.liara.run/username?username=${asset.channel_name?.charAt(0) || 'C'}`,
     likes: asset.likes_count || 0,
@@ -45,22 +45,13 @@ const Trending = () => {
 
   return (
     <div className="w-full">
-      <div className="mb-8 flex items-center gap-3">
-        <div className="p-3 bg-red-500/10 rounded-2xl">
-          <TrendingUp className="w-6 h-6 text-red-500" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-extrabold text-white tracking-tight">Trending</h1>
-          <p className="text-gray-400 mt-1">The hottest stickers right now across StickerCircle</p>
-        </div>
-      </div>
 
       {loading ? (
         <div className="flex justify-center py-20"><Loader2 className="w-10 h-10 text-purple-500 animate-spin" /></div>
       ) : assets.length === 0 ? (
         <div className="text-center py-20 text-gray-400">No trending stickers found.</div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-2.5">
           {assets.map((asset) => (
             <AssetCard key={asset.asset_id} asset={mapAsset(asset)} onOpen={(a) => setSelectedAsset(a)} />
           ))}

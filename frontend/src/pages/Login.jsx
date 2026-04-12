@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowRight, Sticker } from 'lucide-react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -41,9 +41,9 @@ const Login = () => {
       <div className="w-full max-w-md mx-auto p-6 relative z-10">
         {/* Branding */}
         <div className="text-center mb-8">
-          <span className="text-4xl mb-3 block">🟣</span>
+          <div className="mb-3 flex justify-center"><Sticker className="w-10 h-10 text-purple-500" /></div>
           <h1 className="text-2xl font-extrabold text-white tracking-tight">
-            Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Circle</span>
+            Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Tube</span>
           </h1>
         </div>
 

@@ -130,13 +130,13 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
   const handleShare = async (platform) => {
     try {
-      const shareUrl = `https://stickercircle.com/sticker/${asset.id}`;
-      const title = asset.title ? `Check out "${asset.title}" on StickerCircle!` : 'Check out this awesome sticker on StickerCircle!';
+      const shareUrl = `https://stickertube.com/sticker/${asset.id}`;
+      const title = asset.title ? `Check out "${asset.title}" on StickerTube!` : 'Check out this awesome sticker on StickerTube!';
       
       if (platform === 'instagram' && navigator.share) {
          try {
            await navigator.share({
-             title: 'StickerCircle',
+             title: 'StickerTube',
              text: title,
              url: shareUrl
            });
@@ -186,7 +186,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
         <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" />
 
         <div
-          className="relative bg-[#0a0a0a] border border-white/[0.08] rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto shadow-2xl"
+          className="relative bg-[#0a0a0a] border border-white/[0.08] rounded-3xl w-full max-w-3xl max-h-[80vh] overflow-y-auto shadow-2xl"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close */}
@@ -199,18 +199,18 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
           <div className="md:flex">
             {/* Preview */}
-            <div className="md:w-1/2 bg-black/40 flex items-center justify-center p-8 min-h-[300px]">
+            <div className="md:w-1/2 bg-black/40 flex items-center justify-center p-4 md:p-8 min-h-[200px] md:min-h-[300px]">
               {isVideo ? (
-                <video src={imageUrl} className="max-w-full max-h-[400px] rounded-xl" autoPlay muted loop playsInline />
+                <video src={imageUrl} className="max-w-full max-h-[200px] md:max-h-[400px] rounded-xl" autoPlay muted loop playsInline />
               ) : (
-                <img src={imageUrl} alt={asset.title} className="max-w-full max-h-[400px] object-contain" />
+                <img src={imageUrl} alt={asset.title} className="max-w-full max-h-[200px] md:max-h-[400px] object-contain" />
               )}
             </div>
 
             {/* Details */}
-            <div className="md:w-1/2 p-6 flex flex-col">
+            <div className="md:w-1/2 p-5 md:p-6 flex flex-col">
               {/* Title */}
-              <h2 className="text-xl font-bold text-white mb-2">{asset.title || 'Untitled'}</h2>
+              <h2 className="text-lg md:text-xl font-bold text-white mb-2">{asset.title || 'Untitled'}</h2>
 
               {/* Creator chip */}
               <Link
@@ -244,11 +244,10 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
                 </span>
               </div>
 
-              {/* Action buttons */}
-              <div className="grid grid-cols-2 gap-3 mb-6">
+              <div className="grid grid-cols-2 gap-2 mb-6">
                 <button
                   onClick={handleLike}
-                  className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
+                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
                     liked
                       ? 'bg-red-500/20 text-red-400 border border-red-500/30'
                       : 'bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08]'
@@ -260,7 +259,7 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
                 <button
                   onClick={handleSave}
-                  className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 ${
+                  className={`flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm transition-all duration-200 ${
                     saved
                       ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30'
                       : 'bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08]'
@@ -273,20 +272,20 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
                 <button
                   onClick={handleDownload}
                   disabled={isDownloading}
-                  className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium text-sm bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 disabled:from-indigo-500/50 disabled:to-purple-600/50 text-white transition-all duration-200 shadow-lg shadow-purple-500/20 disabled:shadow-none"
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 disabled:from-indigo-500/50 disabled:to-purple-600/50 text-white transition-all duration-200 shadow-lg shadow-purple-500/20 disabled:shadow-none"
                 >
                   {isDownloading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <Download className="w-4 h-4" />
                   )}
-                  {isDownloading ? 'Downloading...' : 'Download'}
+                  {isDownloading ? '...' : 'Download'}
                 </button>
 
                 <div className="relative">
                   <button
                     onClick={() => setShowShare(!showShare)}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-medium text-sm bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08] transition-all duration-200"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08] transition-all duration-200"
                   >
                     <Share2 className="w-4 h-4" />
                     Share
@@ -294,17 +293,17 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
 
                   {/* Share dropdown */}
                   {showShare && (
-                    <div className="absolute bottom-full right-0 mb-2 w-48 bg-[#151515] border border-white/10 rounded-2xl shadow-xl z-30 overflow-hidden py-1">
+                    <div className="absolute bottom-full right-0 mb-2 w-36 bg-[#151515] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden py-1 animate-in fade-in slide-in-from-bottom-2">
                       {SHARE_PLATFORMS.map((platform) => {
                         const Icon = platform.icon;
                         return (
                           <button
                             key={platform.key}
                             onClick={() => handleShare(platform.key)}
-                            className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-gray-300 hover:text-white transition-colors ${platform.color}`}
+                            className={`w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white transition-colors ${platform.color}`}
                           >
-                            <Icon className="w-4 h-4" />
-                            {platform.key === 'copy_link' && copied ? 'Copied!' : platform.label}
+                            <Icon className="w-3.5 h-3.5" />
+                            {platform.key === 'copy_link' && copied ? 'Copied' : platform.label}
                           </button>
                         );
                       })}

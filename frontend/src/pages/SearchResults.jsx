@@ -317,7 +317,7 @@ const SearchResults = () => {
               value={inputVal}
               onChange={e => setInputVal(e.target.value)}
               type="text"
-              placeholder="Search StickerCircle…"
+              placeholder="Search StickerTube…"
               className="w-full h-10 pl-4 pr-10 bg-white/[0.06] border border-white/[0.09] rounded-full text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500/40 transition-all"
             />
             {inputVal && (
@@ -398,7 +398,7 @@ const SearchResults = () => {
             <div className="w-20 h-20 rounded-full bg-white/[0.04] border border-white/[0.07] flex items-center justify-center mb-2 animate-pulse">
               <Search className="w-8 h-8 text-gray-600" />
             </div>
-            <h2 className="text-white text-xl font-bold">Search StickerCircle</h2>
+            <h2 className="text-white text-xl font-bold">Search StickerTube</h2>
             <p className="text-gray-500 text-sm max-w-sm">Search for a channel name or handle to find sticker packs and stickers.</p>
           </div>
         )}

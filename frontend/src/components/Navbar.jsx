@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Search, Menu, ChevronLeft, ChevronRight, Plus, Bell, LogIn, Check } from 'lucide-react';
+import { Search, Menu, ChevronLeft, ChevronRight, Plus, Bell, LogIn, Check, Sticker } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
@@ -141,20 +141,22 @@ const Navbar = ({ setSidebarOpen, sidebarOpen, activeCategory, setActiveCategory
   return (
     <>
       {/* ─── PANEL 1: Top Header (Full Width Fixed) ─── */}
-      <nav className="fixed top-0 left-0 right-0 z-[100] h-16 header-glass px-3 md:px-8 flex items-center justify-between gap-2 md:gap-4">
+      <nav className="fixed top-0 left-0 right-0 z-[100] h-16 header-glass pl-4 sm:pl-0 pr-4 md:pr-8 flex items-center justify-between gap-2 md:gap-4">
         {/* Left: Menu + Logo */}
-        <div className="flex items-center gap-3 md:gap-5 shrink-0 w-auto md:w-[240px]">
-          <button
-            className="hidden sm:block p-1.5 md:p-2.5 rounded-full hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 active:scale-90"
-            onClick={() => setSidebarOpen(prev => !prev)}
-            aria-label="Toggle sidebar"
-          >
-            <Menu className="w-5 h-5 md:w-6 md:h-6" />
-          </button>
+        <div className="flex items-center shrink-0 w-auto md:w-[240px]">
+          <div className="hidden sm:flex w-[80px] items-center justify-center">
+            <button
+              className="p-1.5 md:p-2.5 rounded-full hover:bg-white/10 text-gray-300 hover:text-white transition-all duration-200 active:scale-90 flex items-center justify-center"
+              onClick={() => setSidebarOpen(prev => !prev)}
+              aria-label="Toggle sidebar"
+            >
+              <Menu className="w-5 h-5 md:w-6 md:h-6" />
+            </button>
+          </div>
           <Link to="/" className="flex items-center gap-2 md:gap-2.5 select-none group" id="logo-link">
-            <span className="text-[20px] md:text-[24px] group-hover:scale-110 transition-transform" role="img" aria-label="sticker">🟣</span>
+            <Sticker className="w-6 h-6 md:w-7 md:h-7 text-purple-500 group-hover:scale-110 transition-transform" />
             <span className="hidden sm:block text-[16px] md:text-[19px] font-extrabold tracking-tight text-white group-hover:text-purple-300 transition-colors duration-200 whitespace-nowrap">
-              Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Circle</span>
+              Sticker<span className="bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent">Tube</span>
             </span>
           </Link>
         </div>

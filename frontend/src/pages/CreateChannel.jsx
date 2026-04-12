@@ -82,7 +82,7 @@ const CreateChannel = () => {
         </div>
         <h1 className="text-3xl md:text-4xl font-black text-white tracking-tight mb-3 italic uppercase">Start Your Channel</h1>
         <p className="text-gray-400 max-w-md mx-auto text-sm leading-relaxed">
-          Create a public profile to share your stickers, GIFs, and designs with the StickerCircle community.
+          Create a public profile to share your stickers, GIFs, and designs with the StickerTube community.
         </p>
       </div>
 

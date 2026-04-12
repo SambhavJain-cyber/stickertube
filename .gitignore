@@ -28,8 +28,15 @@ backend/build/
 .DS_Store
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Debug & report files (auto-generated, not needed in repo)
+*.txt
+backend/debug_routes.js
+
+# Local uploads (stored on S3 in production)
+backend/uploads/

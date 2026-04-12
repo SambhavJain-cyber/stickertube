@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { ArrowUpRight, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import AssetCard from '../components/AssetCard';
 import AssetModal from '../components/AssetModal';
@@ -23,6 +23,8 @@ const CATEGORY_ICONS = {
   'Other': '✨'
 };
 
+const PAGE_SIZE = 20;
+
 const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
   const [feed, setFeed] = useState([]);
   const [packs, setPacks] = useState([]);
@@ -30,16 +32,29 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
   const [packColumns, setPackColumns] = useState(3);
   const [loading, setLoading] = useState(true);
   const [selectedAsset, setSelectedAsset] = useState(null);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef(null);
   const navigate = useNavigate();
 
+  const backendUrl = api.defaults.baseURL?.replace('/api', '') || '';
+
+  // Initial load + category change: reset and fetch page 1
   useEffect(() => {
     const fetchFeed = async () => {
+      setLoading(true);
+      setFeed([]);
+      setPage(1);
+      setHasMore(true);
       try {
         const [{ data: feedData }, { data: packsData }] = await Promise.all([
-          api.get('/feed'),
+          api.get('/feed', { params: { limit: PAGE_SIZE, offset: 0, category: activeCategory !== 'All' ? activeCategory : undefined } }),
           api.get('/packs', { params: { category: activeCategory } })
         ]);
-        setFeed(feedData || []);
+        const items = feedData || [];
+        setFeed(items);
+        setHasMore(items.length === PAGE_SIZE);
         setPacks(packsData || []);
       } catch (error) {
         console.error('Failed to load feed or packs:', error);
@@ -49,6 +64,38 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
     };
     fetchFeed();
   }, [activeCategory]);
+
+  // Load next page
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    const nextPage = page + 1;
+    try {
+      const { data: feedData } = await api.get('/feed', {
+        params: { limit: PAGE_SIZE, offset: (nextPage - 1) * PAGE_SIZE, category: activeCategory !== 'All' ? activeCategory : undefined }
+      });
+      const items = feedData || [];
+      setFeed(prev => [...prev, ...items]);
+      setPage(nextPage);
+      setHasMore(items.length === PAGE_SIZE);
+    } catch (error) {
+      console.error('Failed to load more feed:', error);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore, hasMore, page, activeCategory]);
+
+  // Intersection observer to trigger loadMore when sentinel is visible
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => { if (entries[0].isIntersecting) loadMore(); },
+      { rootMargin: '300px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loadMore]);
 
   const renderSkeleton = () => (
     Array(8).fill(0).map((_, i) => (
@@ -62,31 +109,27 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
     ))
   );
 
+  // Client-side filter (API already filters but apply as a safety net)
   const filteredFeed = activeCategory && activeCategory !== 'All'
     ? feed.filter(item => item.category_name === activeCategory || (activeCategory === 'Funny' && item.tags?.includes('funny')))
     : feed;
 
-  const backendUrl = api.defaults.baseURL?.replace('/api', '') || '';
-
-  // Calculate responsive column counts to determine how many items
-  // to show for a fixed number of rows (two rows for stickers, one for packs)
+  // Calculate responsive column counts
   useEffect(() => {
     const calc = () => {
       const w = window.innerWidth;
-      // Tailwind-like breakpoints: sm=640, md=768, lg=1024, xl=1280, 2xl=1536
-      let c = 2; // default grid-cols-2
-      if (w >= 1280) c = 7; // xl, 2xl
-      else if (w >= 1024) c = 6; // lg
-      else if (w >= 768) c = 4; // md
-      else if (w >= 640) c = 3; // sm
+      let c = 2;
+      if (w >= 1280) c = 7;
+      else if (w >= 1024) c = 6;
+      else if (w >= 768) c = 4;
+      else if (w >= 640) c = 3;
       else c = 2;
       setColumns(c);
 
-      // Packs grid: 1 / 2 / 3 / 4 depending on breakpoints
       let pc = 1;
-      if (w >= 1280) pc = 4; // xl
-      else if (w >= 1024) pc = 3; // lg
-      else if (w >= 768) pc = 2; // md
+      if (w >= 1280) pc = 4;
+      else if (w >= 1024) pc = 3;
+      else if (w >= 768) pc = 2;
       else pc = 1;
       setPackColumns(pc);
     };
@@ -96,7 +139,7 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
     return () => window.removeEventListener('resize', calc);
   }, []);
 
-  // split feed into top two rows and the rest so packs can be shown between them
+  // Split feed: top two rows above packs, rest below
   const topCount = Math.max(0, columns * 2);
   const topAssets = filteredFeed.slice(0, topCount);
   const remainingAssets = filteredFeed.slice(topCount);
@@ -105,13 +148,12 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
     const imageUrl = asset.file_url?.startsWith('http')
       ? asset.file_url
       : `${backendUrl}${asset.file_url}`;
-
     return {
       id: asset.asset_id,
       title: asset.title || 'Untitled',
       image: imageUrl,
       creator: asset.channel_handle || 'Unknown',
-      avatar: asset.channel_avatar_url 
+      avatar: asset.channel_avatar_url
         ? (asset.channel_avatar_url.startsWith('http') ? asset.channel_avatar_url : `${backendUrl}${asset.channel_avatar_url}`)
         : `https://avatar.iran.liara.run/username?username=${asset.channel_handle || 'Unknown'}`,
       likes: asset.likes_count || 0,
@@ -135,7 +177,6 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
       count: pack.sticker_count || 0,
       cover_url: coverUrl,
       pack_type: pack.pack_type || 'free',
-      // fallback collage images – only used when no cover_url
       images: [coverUrl, coverUrl, coverUrl],
     };
   };
@@ -147,14 +188,14 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
         <div className="sm:hidden -mx-4 px-4 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2 pb-1">
             <button
-                onClick={() => setActiveCategory('All')}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold transition-all duration-200 active:scale-95 ${
-                  activeCategory === 'All'
-                    ? 'bg-white text-black'
-                    : 'bg-white/[0.07] text-gray-300 hover:bg-white/[0.12] border border-white/[0.08]'
-                }`}
-              >
-                <span className="whitespace-nowrap">All</span>
+              onClick={() => setActiveCategory('All')}
+              className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold transition-all duration-200 active:scale-95 ${
+                activeCategory === 'All'
+                  ? 'bg-white text-black'
+                  : 'bg-white/[0.07] text-gray-300 hover:bg-white/[0.12] border border-white/[0.08]'
+              }`}
+            >
+              <span className="whitespace-nowrap">All</span>
             </button>
             {categories.map((cat) => (
               <button
@@ -174,10 +215,8 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
         </div>
       )}
 
-      {/* Trending Section */}
+      {/* Top stickers (2 rows) */}
       <section>
-
-        {/* Max 7 cols on lg/xl — fills the space properly */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-2.5">
           {loading ? (
             renderSkeleton()
@@ -186,7 +225,6 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
               No stickers found for "{activeCategory}".
             </div>
           ) : (
-            // top two rows
             topAssets.map((asset) => (
               <AssetCard
                 key={asset.asset_id}
@@ -209,7 +247,7 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
             </svg>
             Featured Packs
           </h2>
-          <button 
+          <button
             onClick={() => navigate('/packs')}
             className="text-purple-400 hover:text-purple-300 text-sm font-semibold hover:underline transition-colors flex items-center gap-1"
           >
@@ -225,7 +263,6 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
               No featured packs found in the database.
             </div>
           ) : (
-            // show exactly one row of packs based on current packColumns
             packs
               .slice(0, Math.max(0, packColumns))
               .map((pack) => (
@@ -239,7 +276,7 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
         </div>
       </section>
 
-      {/* Remaining Stickers (after packs) */}
+      {/* Remaining stickers (after packs) */}
       {remainingAssets.length > 0 && (
         <section>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-2.5 mt-4">
@@ -252,6 +289,16 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
             ))}
           </div>
         </section>
+      )}
+
+      {/* Infinite scroll sentinel — triggers next page load */}
+      <div ref={sentinelRef} className="w-full h-1" />
+
+      {/* Loading more spinner */}
+      {loadingMore && (
+        <div className="flex items-center justify-center py-6">
+          <Loader2 className="w-6 h-6 text-purple-500 animate-spin" />
+        </div>
       )}
 
       {/* Asset Modal */}
