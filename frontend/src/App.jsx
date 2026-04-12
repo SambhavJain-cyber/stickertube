@@ -85,7 +85,7 @@ function AppContent() {
         )}
 
         {/* pb-20 for mobile bottom nav bar; md:pb-0 on desktop */}
-        <main className="flex-1 overflow-y-auto w-full pb-20 md:pb-0 relative z-0 bg-black">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden w-full pb-20 md:pb-0 relative z-0 bg-black">
           {(hideLayout || isStudio) ? (
             <Routes>
               {/* Auth */}

@@ -185,7 +185,7 @@ const Home = ({ activeCategory, setActiveCategory, categories = [] }) => {
     <div className="space-y-6 pb-8">
       {/* ── Mobile-only category pills (hidden on sm+) ── */}
       {setActiveCategory && (
-        <div className="sm:hidden -mx-4 px-4 overflow-x-auto no-scrollbar">
+        <div className="sm:hidden -mx-3 px-3 overflow-x-auto no-scrollbar">
           <div className="flex items-center gap-2 pb-1">
             <button
               onClick={() => setActiveCategory('All')}

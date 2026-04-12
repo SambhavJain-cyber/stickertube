@@ -5,12 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import AuthPromptModal from './AuthPromptModal';
 import api, { backendUrl } from '../services/api';
 
-const SHARE_PLATFORMS = [
-  { key: 'whatsapp', label: 'WhatsApp', icon: MessageCircle, color: 'hover:bg-white/10' },
-  { key: 'telegram', label: 'Telegram', icon: Send, color: 'hover:bg-white/10' },
-  { key: 'instagram', label: 'Instagram', icon: Camera, color: 'hover:bg-white/10' },
-  { key: 'copy_link', label: 'Copy Link', icon: Copy, color: 'hover:bg-white/10' },
-];
+
 
 const AssetModal = ({ asset, isOpen, onClose }) => {
   const { user, isAuthenticated } = useAuth();
@@ -128,55 +123,50 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
     });
   };
 
-  const handleShare = async (platform) => {
+  const handleShare = async () => {
     try {
       const shareUrl = `https://stickertube.com/sticker/${asset.id}`;
-      const title = asset.title ? `Check out "${asset.title}" on StickerTube!` : 'Check out this awesome sticker on StickerTube!';
-      
-      if (platform === 'instagram' && navigator.share) {
-         try {
-           await navigator.share({
-             title: 'StickerTube',
-             text: title,
-             url: shareUrl
-           });
-           setShowShare(false);
-           await api.post(`/shares/${asset.id}`, { platform }).catch(() => {});
-           return;
-         } catch (e) {
-           console.log("Share cancelled or failed", e);
-         }
-      }
+      const title = asset.title ? `"${asset.title}" on StickerTube` : 'Awesome sticker on StickerTube';
 
-      await api.post(`/shares/${asset.id}`, { platform }).catch(() => {});
-      
-      if (platform === 'copy_link' || platform === 'instagram') {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        if (platform === 'instagram') {
-          setTimeout(() => {
-            setCopied(false);
-            setShowShare(false);
-            alert('Link copied! Open Instagram to share it.');
-          }, 500);
-        } else {
-          setTimeout(() => { setCopied(false); setShowShare(false); }, 2000);
+      let shareData = {
+        title: 'StickerTube',
+        text: title,
+        url: shareUrl,
+      };
+
+      if (navigator.canShare) {
+        try {
+          const response = await fetch(imageUrl);
+          const blob = await response.blob();
+          
+          let ext = asset.type?.toLowerCase() || 'png';
+          if (asset.image?.toLowerCase().endsWith('.gif')) ext = 'gif';
+          if (asset.image?.toLowerCase().endsWith('.mp4')) ext = 'mp4';
+          if (asset.image?.toLowerCase().endsWith('.webp')) ext = 'webp';
+          
+          const file = new File([blob], `sticker.${ext}`, { type: blob.type });
+
+          const dataWithFile = { ...shareData, files: [file] };
+
+          if (navigator.canShare(dataWithFile)) {
+            shareData = dataWithFile;
+          }
+        } catch (e) {
+          console.log("Could not attach file to native share, falling back to URL", e);
         }
-        return;
       }
-      
-      const encodedUrl = encodeURIComponent(shareUrl);
-      const encodedText = encodeURIComponent(`${title} ${shareUrl}`);
 
-      if (platform === 'whatsapp') {
-        window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank', 'noopener,noreferrer');
-      } else if (platform === 'telegram') {
-        window.open(`https://t.me/share/url?url=${encodedUrl}&text=${encodeURIComponent(title)}`, '_blank', 'noopener,noreferrer');
+      if (navigator.share) {
+        await navigator.share(shareData);
+        await api.post(`/shares/${asset.id}`, { platform: 'other' }).catch(() => {});
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        alert('Link copied to clipboard!');
       }
-      
-      setShowShare(false);
     } catch (err) {
-      console.error('Share error:', err);
+      if (err.name !== 'AbortError') {
+        console.error('Share error:', err);
+      }
     }
   };
 
@@ -282,34 +272,13 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
                   {isDownloading ? '...' : 'Download'}
                 </button>
 
-                <div className="relative">
-                  <button
-                    onClick={() => setShowShare(!showShare)}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08] transition-all duration-200"
-                  >
-                    <Share2 className="w-4 h-4" />
-                    Share
-                  </button>
-
-                  {/* Share dropdown */}
-                  {showShare && (
-                    <div className="absolute bottom-full right-0 mb-2 w-36 bg-[#151515] border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden py-1 animate-in fade-in slide-in-from-bottom-2">
-                      {SHARE_PLATFORMS.map((platform) => {
-                        const Icon = platform.icon;
-                        return (
-                          <button
-                            key={platform.key}
-                            onClick={() => handleShare(platform.key)}
-                            className={`w-full flex items-center gap-2.5 px-3 py-2 text-[13px] text-gray-300 hover:text-white transition-colors ${platform.color}`}
-                          >
-                            <Icon className="w-3.5 h-3.5" />
-                            {platform.key === 'copy_link' && copied ? 'Copied' : platform.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
+                <button
+                  onClick={handleShare}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl font-medium text-sm bg-white/[0.05] hover:bg-white/[0.08] text-gray-300 border border-white/[0.08] transition-all duration-200"
+                >
+                  <Share2 className="w-4 h-4" />
+                  Share
+                </button>
               </div>
 
               {/* Tags */}
