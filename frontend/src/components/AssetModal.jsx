@@ -169,10 +169,19 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
           const dataWithFile = { ...shareData, files: [file] };
 
           if (navigator.canShare(dataWithFile)) {
-            shareData = dataWithFile;
+            // Include link in text and remove 'url' field for better WhatsApp/iOS support
+            shareData = {
+              title: 'StickerTube',
+              text: `${title}\n\n${shareUrl}`,
+              files: [file]
+            };
           }
         } catch (e) {
-          console.log("Could not attach file to native share, falling back to URL", e);
+          console.error("Share fetch error:", e);
+          // If fetch fails, it's likely a CORS issue on the storage bucket
+          if (e.name === 'TypeError' && e.message === 'Failed to fetch') {
+             console.warn("CORS/Fetch error: Ensure your storage bucket allows cross-origin requests from your frontend domain.");
+          }
         }
       }
 
