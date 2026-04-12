@@ -151,12 +151,20 @@ const AssetModal = ({ asset, isOpen, onClose }) => {
           const response = await fetch(imageUrl);
           const blob = await response.blob();
 
-          let ext = asset.type?.toLowerCase() || 'png';
-          if (asset.image?.toLowerCase().endsWith('.gif')) ext = 'gif';
-          if (asset.image?.toLowerCase().endsWith('.mp4')) ext = 'mp4';
-          if (asset.image?.toLowerCase().endsWith('.webp')) ext = 'webp';
+          // Better extension detection (ignores query params)
+          const urlPath = (asset.image || '').split('?')[0].toLowerCase();
+          let ext = 'png';
+          if (urlPath.endsWith('.gif')) ext = 'gif';
+          else if (urlPath.endsWith('.mp4')) ext = 'mp4';
+          else if (urlPath.endsWith('.webp')) ext = 'webp';
+          else if (asset.type) ext = asset.type.toLowerCase();
+          
+          const mimeType = ext === 'gif' ? 'image/gif' : 
+                           ext === 'mp4' ? 'video/mp4' : 
+                           ext === 'webp' ? 'image/webp' : 
+                           blob.type;
 
-          const file = new File([blob], `sticker.${ext}`, { type: blob.type });
+          const file = new File([blob], `sticker.${ext}`, { type: mimeType });
 
           const dataWithFile = { ...shareData, files: [file] };
 
